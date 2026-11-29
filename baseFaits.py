@@ -1,5 +1,5 @@
 from regle import Regle
-from Fait import fait
+from fait import Fait
 
 class BaseFaits:
     def __init__(self, liste_faits):
@@ -35,7 +35,7 @@ class BaseFaits:
                                     #print('c ' +c)
                                 i=i+3
                               
-                                self.faits.append(fait(a,b,c))
+                                self.faits.append(Fait(a,b,c))
                             else:
                                 i=i+1
                             #print('test')
@@ -49,7 +49,8 @@ class BaseFaits:
     def ajout_fait(self, regle):
         if regle.verif(self.faits):
             for alors in regle.alors:
-                self.faits.append(alors)
+                if alors not in self.faits:
+                    self.faits.append(alors)
 
 
 
@@ -59,3 +60,9 @@ class BaseFaits:
                 return True
 
         return False
+
+    def __str__(self):
+        val = ""
+        for fait in self.faits:
+            val += str(fait)
+        return val

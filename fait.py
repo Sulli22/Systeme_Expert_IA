@@ -7,7 +7,7 @@ class Fait:
 
    def __eq__(self, other):
    
-    if not isinstance(other, fait):
+    if not isinstance(other, Fait):
       return False
    
     return self.attribut == other.attribut and self.operateur == other.operateur and self.valeur==other.valeur

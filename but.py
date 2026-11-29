@@ -1,5 +1,5 @@
 from fait import Fait
-class but(fait):
+class But(Fait):
     def __int__(self,a,op,v):
         if(op=="="):
             super().__init__(a,op,v)
