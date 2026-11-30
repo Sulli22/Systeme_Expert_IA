@@ -6,15 +6,16 @@ def chainage_avant(BaseFaits, Regles,but):
   i = 0
 
   regles_non_util=list(Regles)
+  regleUtilisees = []
   while not (BaseFaits.but_atteint(but)) and i < len(regles_non_util):  # Boucle qui continue tant que notre base de faits n'a pas atteint une conclusion, ou tant qu'il reste des règles à tester
     if regles_non_util[i].verif(BaseFaits.faits):  # On vérifie si la règle est utilisable avec notre base de faits
       BaseFaits.ajout_fait(regles_non_util[i])  # Si la règle est vérifiée, on ajoute alors les faits déduits de cette règle
-      regles_non_util.pop(i)
+      regleUtilisees.append(regles_non_util.pop(i))
 
       i = 0 # On remet i à 0 afin de pouvoir revérifier les règles avec les nouveaux faits
     else:
       i += 1
-  return BaseFaits.but_atteint(but)
+  return BaseFaits.but_atteint(but), regleUtilisees
 
 
 def chainage_arriere(BaseFaits, Regles, but,demandable, en_cours=None,deja_demandes=None):  # Ici, on définit une variable qui sert de mémoire temporaire pour la fonction
