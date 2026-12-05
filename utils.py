@@ -86,14 +86,14 @@ def lancer():
     regles = tab[f"regles_{paquets}"]
     baseFaits = BaseFaits(fichier_faits)
 
-    but_final = But("cause_racine", "=", "panne_alimentation_a_confirmer")
+    but_final = But("cause_racine", "=", "pile_cmos_a_remplacer_ou_verifier")
     reussi = False
-
+  
     if paquets == "sans_paquets":
         if chainage == "avant":
             reussi = chainage_avant(baseFaits, regles, but_final, suivi)
         else:
-            reussi = arriere = chainage_arriere(baseFaits, regles, but_final, [], suivi_demande=suivi)
+            reussi = chainage_arriere(baseFaits, regles, but_final, [], suivi_demande=suivi)
     else:
         if chainage == "avant":
             reussi = chainage_avant_paquet(baseFaits, regles, but_final, suivi)
