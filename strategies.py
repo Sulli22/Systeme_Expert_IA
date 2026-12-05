@@ -1,8 +1,27 @@
 from baseFaits import BaseFaits
 from regle import Regle
 from utils import valid
+from fait import Fait
+from incoherence import incoherence_ajout_fait,incoherence_EnsFait
+
+
+def ajouter_reponse(baseFaits, cond):
+  
+    if cond.operateur == "=":
+        baseFaits.ajout_fait(Fait(cond.attribut, "=", cond.valeur))
+        return
+    while True:
+        valeur = input(f"Quelle est la valeur de {cond.attribut} ? ").strip()
+        fait = Fait(cond.attribut, "=", valeur)
+        if valeur and valid(cond, [fait]):
+            baseFaits.ajout_fait(fait)
+            return
+        print(f"La valeur '{valeur}' ne vérifie pas {cond}, réessayez.")
+
 
 def chainage_avant(baseFaits, regles,but, suivi_demande=False):
+ 
+  
   deja_demande = set()
   demandable = set()
   regles_non_util=list(regles)
@@ -11,6 +30,7 @@ def chainage_avant(baseFaits, regles,but, suivi_demande=False):
     i=0
     while not (baseFaits.but_atteint(but)) and i < len(regles_non_util):  # Boucle qui continue tant que notre base de faits n'a pas atteint une conclusion, ou tant qu'il reste des règles à tester
       if regles_non_util[i].verif(baseFaits.faits):  # On vérifie si la règle est utilisable avec notre base de faits
+        
         baseFaits.ajout_fait(regles_non_util[i])  # Si la règle est vérifiée, on ajoute alors les faits déduits de cette règle
 
         for consequence in regles_non_util[i].alors:
@@ -49,7 +69,7 @@ def chainage_avant(baseFaits, regles,but, suivi_demande=False):
         demandable.discard(fait)
         deja_demande.add(fait)
         if reponse in oui:
-          baseFaits.ajout_fait(fait)
+          ajouter_reponse(baseFaits, fait)
         else:
           j += 1
       # Si on arrive ici on a eu aucune réponse positive donc le but n'est toujours pas atteignable  
@@ -68,6 +88,9 @@ def chainage_arriere(BaseFaits, Regles, but,demandable, en_cours=None,deja_deman
 
   if (but in BaseFaits):  # Si le but qu'on cherche à prouver est déjà dans la base de faits, pas besoin d'aller plus loin
     return True
+
+  if incoherence_ajout_fait(but, BaseFaits):   # l'attribut a déjà une autre valeur
+    return False
 
   if (but in en_cours):  # Si le but est dans notre mémoire temporaire, alors on coupe direct cette branche de recherche pour eviter une boucle infinie
     return False
@@ -94,11 +117,11 @@ def chainage_arriere(BaseFaits, Regles, but,demandable, en_cours=None,deja_deman
           print(f"Echec : {k}")
 
 
-  if but in demandable:
+  if but in demandable and not incoherence_ajout_fait(but, BaseFaits):
     deja_demandes.add(but) #on note la question pour ne pas la redemander
     reponse=input(f"Le fait '{but}' est-il vrai ? (oui/non) : ")
     if reponse.lower() in ["oui","o","true"]:
-      BaseFaits.ajout_fait(but)
+      ajouter_reponse(BaseFaits, but) 
       en_cours.remove(but)
       return True
 
@@ -107,6 +130,8 @@ def chainage_arriere(BaseFaits, Regles, but,demandable, en_cours=None,deja_deman
 
 
 def chainage_avant_paquet(baseFaits, paquets, but, suivi_demande=False):
+  
+  
   i=0
   regles = []
   while not (baseFaits.but_atteint(but)):
@@ -131,9 +156,12 @@ def chainage_avant_paquet(baseFaits, paquets, but, suivi_demande=False):
   return False
 
 def chainage_arriere_paquet(baseFaits, paquets, but, demandable, paquetsUtilises=None, suivi_demande=False):
+   
     regles = []
     
     if not (baseFaits.but_atteint(but)):
+      if incoherence_ajout_fait(but, baseFaits):   # le but contredit la base : inutile de chercher
+        return False
       if paquetsUtilises is None:
         paquetsUtilises = []
 
@@ -146,7 +174,7 @@ def chainage_arriere_paquet(baseFaits, paquets, but, demandable, paquetsUtilises
       paquetsAux = [paquet for paquet in paquets if paquet not in paquetsUtilises] 
       paquetsAjoutes = []
       for paquet in paquetsAux:
-        if but in paquet.consequences:  
+        if valid(but, paquet.consequences):  
           if suivi_demande:
             print("Paquet activé : ", paquet.nom)
           for regle in paquet.regles:

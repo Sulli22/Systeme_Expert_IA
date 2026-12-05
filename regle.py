@@ -1,4 +1,4 @@
-from fait import Fait
+from fait import Fait,Condition
 from utils import valid
 
 class Regle:
@@ -31,13 +31,11 @@ class Regle:
 
     
 
-    def ajout_si(self, attribut,operateur, etat):
+    def ajout_si(self, attribut, operateur, etat):
         if ((attribut is not None) and (etat is not None) and (operateur is not None)):
-            self.si.append(Fait(attribut,operateur, etat))
-
+            self.si.append(Condition(attribut, operateur, etat))   
         else:
             print("Problème sur l'attribut ou l'état")
-
 
    
 

@@ -1,6 +1,7 @@
 from regle import Regle
 from fait import Fait
-
+from utils import valid
+from incoherence import incoherence_ajout_fait
 class BaseFaits:
     def __init__(self, fichier):
         self.faits = []
@@ -26,26 +27,29 @@ class BaseFaits:
                                             
                             i=i+3
                                       
-                            self.faits.append(Fait(a,b,c))
+                            try:
+                                self.faits.append(Fait(a, b, c))   
+                            except ValueError as e:
+                                raise ValueError(f"Fichier de faits, ligne '{ligne.strip()}' : {e}") from e
                         else:
                             i=i+1
                                    
 
     def __contains__(self, item):     #methode permettant de redéfinir le IN 
-        return item in self.faits
+        return valid(item, self.faits)
                        
 
     def ajout_fait(self, item):
         if isinstance(item, Regle):
             if item.verif(self.faits):
                 for alors in item.alors:
-                    if alors not in self.faits:
+                    if not(incoherence_ajout_fait(alors,self)):
                         self.faits.append(alors)
-                        
         elif isinstance(item, Fait):
-            if item not in self.faits:
+            if not(incoherence_ajout_fait(item,self)):
                 self.faits.append(item)
-        
+        else:
+            raise TypeError(f"Impossible d'ajouter {item!r} à la base de faits")
 
  
 

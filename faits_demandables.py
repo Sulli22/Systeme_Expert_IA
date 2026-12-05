@@ -1,5 +1,5 @@
 
-
+from utils import valid
 def faits_demandables(regles):
     list_premisse=[]
     list_cons=[]
@@ -13,8 +13,7 @@ def faits_demandables(regles):
             if fait_si not in list_premisse:
                 list_premisse.append(fait_si)
 
-    list_demandable=[x for x in list_premisse if x not in list_cons]
-
+    list_demandable = [x for x in list_premisse if not valid(x, list_cons)]
     return list_demandable
 
 
