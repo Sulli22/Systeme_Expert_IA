@@ -1,4 +1,6 @@
 
+from utils import valid
+
 class Choix_regle:
 
    def __init__(self,rgs):
@@ -13,25 +15,15 @@ class Choix_regle:
       return rgs
 
 
-   def plus_recent(self,fait):
-    rgs=[]
-    for i in self.regles:
-    
-       j=0
-       aux=j<len(i.si)
-       while(aux and i.si[j]!=fait):
-         
-         j+=1
-         if(j>=len(i.si)):
-            aux=False
-         
-
-       if(not(aux)):
-          rgs.append(i)
-       else:
-          rgs.insert(0,i)
-
-    return rgs      
+   def plus_recent(self, fait):
+      rgs = []
+      for i in self.regles:
+         concernee = any(p.attribut == fait.attribut and valid(p, [fait]) for p in i.si)
+         if concernee:
+            rgs.insert(0, i)
+         else:
+            rgs.append(i)
+      return rgs    
        
           
 

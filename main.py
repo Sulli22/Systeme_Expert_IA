@@ -1,3 +1,6 @@
 from utils import lancer
 
-lancer()
+
+if __name__ == "__main__":
+    lancer()
+
