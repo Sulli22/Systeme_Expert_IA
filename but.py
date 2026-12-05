@@ -5,4 +5,7 @@ class But(Fait):
             super().__init__(a,op,v)
         else:
             print("But non valide(pas le bon opérateur)")
+            
+    def __hash__(self):
+        return hash(self.attribut)
         

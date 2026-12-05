@@ -12,6 +12,9 @@ class Fait:
    
     return self.attribut == other.attribut and self.operateur == other.operateur and self.valeur==other.valeur
 
+   def __hash__(self):
+     return hash((self.attribut,self.operateur,self.valeur))
+
    def __str__(self):
      return self.attribut+" "+self.operateur+" "+self.valeur
 
