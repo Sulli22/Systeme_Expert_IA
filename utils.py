@@ -111,14 +111,16 @@ def lancer():
         print("incoherence dans la base de fait")
         return 
 
-    but_final = But("cause_racine", "=", "panne_alimentation_a_confirmer")
+    but_final = But("cause_racine", "=", "pile_cmos_a_remplacer_ou_verifier")
     reussi = False
-
+  
     if paquets == "sans_paquets":
         if chainage == "avant":
             reussi = chainage_avant(baseFaits, regles, but_final, suivi,opti=opti)
         else:
-            reussi = arriere = chainage_arriere(baseFaits, regles, but_final, [], suivi_demande=suivi,opti=opti)
+
+            reussi = chainage_arriere(baseFaits, regles, but_final, [], suivi_demande=suivi,opti=opti)
+
     else:
         if chainage == "avant":
             reussi = chainage_avant_paquet(baseFaits, regles, but_final, suivi,opti=opti)
