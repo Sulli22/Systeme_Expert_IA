@@ -5,6 +5,8 @@ from fait import Fait
 from incoherence import incoherence_ajout_fait,incoherence_EnsFait
 from optimisation import appliquer_choix
 
+OUI = ["y", "o", "oui", "yes"]
+NON = ["n", "non", "no"]
 def ajouter_reponse(baseFaits, cond):
 
     if cond.operateur == "=":
@@ -50,33 +52,36 @@ def chainage_avant(baseFaits, regles, but, suivi_demande=False, opti="basique"):
                 i = 0
             else:
                 for premisse in regles_non_util[i].si:
-                    if premisse not in demandable and premisse not in baseFaits and premisse not in deja_demande:
+                    if not(incoherence_ajout_fait(premisse, baseFaits)) and premisse not in deja_demande:
                         demandable.add(premisse)
                 i += 1
 
         if not(baseFaits.but_atteint(but)):
             j = 0
-            oui = ["y", "o", "oui", "yes"]
-            non = ["n", "non", "no"]
+            
+            
             reponse = "non"
             faits_a_demander = list(demandable)
 
-            while j < len(faits_a_demander) and reponse not in oui:
+            while j < len(faits_a_demander) and reponse not in OUI:
                 fait = faits_a_demander[j]
+                
+                if (not(incoherence_ajout_fait(fait, baseFaits))):
+                    reponse = input(f"Le fait {fait} est-il vrai ? (y/o/n/oui/non/yes/no) : ").lower()
+                    while ((reponse not in OUI) and (reponse not in NON)):
+                        reponse = input(f"Le fait {fait} est-il vrai ? (y/o/n/oui/non/yes/no) : ").lower()
 
-                reponse = input(f"Le fait {fait} est il vrai ? : (y/o/n/oui/non/yes/no) ? ").lower()
-                while ((reponse not in oui) and (reponse not in non)):
-                    reponse = input(f"Le fait {fait} est il vrai ? : (y/o/n/oui/non/yes/no) ? ").lower()
-
+                    if reponse in OUI:
+                        dernier_fait = ajouter_reponse(baseFaits, fait)
+                        if baseFaits.est_incoherent_avec_but(but):
+                            return False
+                    else:
+                        j += 1
+                else:
+                   j += 1
                 demandable.discard(fait)
                 deja_demande.add(fait)
-                if reponse in oui:
-                    dernier_fait = ajouter_reponse(baseFaits, fait)
-                    if baseFaits.est_incoherent_avec_but(but):
-                        return False
-                else:
-                    j += 1
-            if reponse not in oui:
+            if reponse not in OUI:
                 return False
     return True
 
@@ -124,8 +129,11 @@ def chainage_arriere(BaseFaits, Regles, but, demandable, en_cours=None, deja_dem
 
     if but in demandable and not incoherence_ajout_fait(but, BaseFaits):
         deja_demandes.add(but)
-        reponse = input(f"Le fait '{but}' est-il vrai ? (oui/non) : ")
-        if reponse.lower() in ["oui", "o", "true"]:
+        reponse = input(f"Le fait '{but}' est-il vrai ? (oui/non) : ").lower()
+        while ((reponse not in OUI) and (reponse not in NON)):
+            reponse = input(f"Le fait {but} est-il vrai ? (y/o/n/oui/non/yes/no) : ").lower()
+
+        if reponse in OUI:
             ajouter_reponse(BaseFaits, but)
             if BaseFaits.est_incoherent_avec_but(but):
                 return False
@@ -197,7 +205,9 @@ def chainage_arriere_paquet(baseFaits, paquets, but, demandable, paquetsUtilises
           paquetsUtilises.remove(paquet)
         return True
       else:
-        print("\nExploration des prémisses des règles : ")
+        if suivi_demande:
+            print("\nExploration des prémisses des règles : ")
+
         for regle in regles:
           if regle.verif_alors(but):
             aux = True
@@ -214,7 +224,7 @@ def chainage_arriere_paquet(baseFaits, paquets, but, demandable, paquetsUtilises
               return True
             else:
               if suivi_demande:
-                print("\nExploration des prémisses ratée : ",regle,"\n")
+                print("\nExploration des prémisses échouée : ",regle,"\n")
 
         for paquet in paquetsAjoutes:
           paquetsUtilises.remove(paquet)
