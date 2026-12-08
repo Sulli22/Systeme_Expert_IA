@@ -13,7 +13,7 @@ def charger_regles(nom_fichier):
         if lg!=[]:
             aux=lg[0]
             if aux=='PAQUET':
-                p = Paquet(ligne)
+                p = Paquet(ligne.strip())
                # print('paquet')
                 tabPaquets.append(p)
                
