@@ -47,19 +47,24 @@ from strategies import (
 
 
 # import ici pour éviter une erreurde type ImportError
-from strategies import *
-from lecture_regle import *
+#from strategies import *
+#from lecture_regle import *
 from but import But
 
 def questions():
     oui = ["y", "o", "oui", "yes"]
     non = ["n", "non", "no"]
+    choix_opti=["aucune","plus_premisse","plus_récent"]
     fichier_règles = input("Fichier contenant les règles : ")
     fichier_faits = input("Fichier contenant les faits : ")
 
     chainage = input("Chainage voulu (Avant/Arriere) : ").lower()
     while (chainage not in ["avant", "arriere", "arrière"]):
         chainage = input("Le chainage entré n'est pas valide, veuillez entrer arriere ou avant : ").lower()
+
+    opti=input("l'optimisation souhaiter ?(aucune/plus_premisse/plus_récent)").lower()
+    while (opti not in choix_opti):
+            opti=input("l'optimisation souhaiter ?(aucune/plus_premisse/plus_récent)").lower()
 
     paquets = input("Voulez vous utiliser des paquets ? (y/o/n/oui/non/yes/no) : ").lower()
     while ((paquets not in oui) and (paquets not in non)):
@@ -81,13 +86,14 @@ def questions():
     else:
         suivi = False
 
-    return fichier_règles, fichier_faits, chainage, paquets, suivi
+    return fichier_règles, fichier_faits, chainage, paquets, suivi,opti
 
 
 
 def lancer():
     from baseFaits import BaseFaits
     from but import But
+    from incoherence import incoherence_EnsFait
     from lecture_regle import charger_regles
     from strategies import (
         chainage_avant,
@@ -95,7 +101,7 @@ def lancer():
         chainage_avant_paquet,
         chainage_arriere_paquet,
     )
-    fichier_règles, fichier_faits, chainage, paquets, suivi = questions()
+    fichier_règles, fichier_faits, chainage, paquets, suivi ,opti = questions()
 
     tab = charger_regles(fichier_règles)
     regles = tab[f"regles_{paquets}"]
@@ -110,14 +116,16 @@ def lancer():
   
     if paquets == "sans_paquets":
         if chainage == "avant":
-            reussi = chainage_avant(baseFaits, regles, but_final, suivi)
+            reussi = chainage_avant(baseFaits, regles, but_final, suivi,opti=opti)
         else:
-            reussi = chainage_arriere(baseFaits, regles, but_final, [], suivi_demande=suivi)
+
+            reussi = chainage_arriere(baseFaits, regles, but_final, [], suivi_demande=suivi,opti=opti)
+
     else:
         if chainage == "avant":
-            reussi = chainage_avant_paquet(baseFaits, regles, but_final, suivi)
+            reussi = chainage_avant_paquet(baseFaits, regles, but_final, suivi,opti=opti)
         else:
-            reussi = chainage_arriere_paquet(baseFaits, regles, but_final, [], suivi_demande=suivi)
+            reussi = chainage_arriere_paquet(baseFaits, regles, but_final, [], suivi_demande=suivi,opti=opti)
 
     if reussi:
         print("Le but est atteignable")

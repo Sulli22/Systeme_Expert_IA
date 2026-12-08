@@ -1,11 +1,4 @@
 
-cable_secteur = valide 
-bouton_alimentation = actionne
-voyants_led = eteints
-heure_systeme = reinitialisee
-acces_internet = bloque
-test_ping_ip = succes 
-test_resolution_dns = echec
-performance_globale = lenteur_extreme 
-taux_disque = cent_pourcent
-
+mode_extinction = brutal
+ventilateur_cpu = maximum
+temperature_cpu = critique
