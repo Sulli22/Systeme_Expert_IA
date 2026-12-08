@@ -16,7 +16,7 @@ but_final = But("cause_racine", "=", "panne_alimentation_a_confirmer")
 tab = charger_regles(FICHIER_REGLES)
 regles_sans_paquets = tab["regles_sans_paquets"]
 regles_paquets = tab["regles_paquets"]
-
+"""
 bf1 = BaseFaits(FICHIER_FAITS)
 if not incoherence_EnsFait(bf1):
     print("---------------------------Chainage avant---------------------------")
@@ -28,7 +28,7 @@ if not incoherence_EnsFait(bf2):
     print("---------------------------Chainage avant paquet---------------------------")
     print("Avant paquet :", chainage_avant_paquet(bf2, list(regles_paquets), but_final, suivi_demande=True, opti="plus_recent"))
     print("==============================================================================================")
-
+"""
 bf3 = BaseFaits(FICHIER_FAITS)
 if not incoherence_EnsFait(bf3):
     print("---------------------------Chainage arrière---------------------------")
