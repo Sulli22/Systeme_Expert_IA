@@ -1,14 +1,10 @@
-BUT : cause_racine
-
- PAQUET 1 : alimentation
+PAQUET 1 : alimentation
 
 R1  : SI cable_secteur = valide ET bouton_alimentation = actionne ET voyants_led = eteints ALORS etat_alimentation = panne_alimentation_probable
 
 R2  : SI alimentation_sur_secteur = faux ET batterie_presente = vrai ET pc_fonctionne_sur_batterie = faux ALORS etat_alimentation = batterie_hs
 
-
-
- PAQUET 2 : post_materiel
+PAQUET 2 : post_materiel
 
 R3  : SI ecran = aucun ET signal_bios = bips_continus ALORS etat_post = echec_ram_possible
 
@@ -16,29 +12,21 @@ R4  : SI mode_extinction = brutal ET ventilateur_cpu = maximum ET temperature_cp
 
 R5  : SI heure_systeme = reinitialisee ALORS etat_post = pile_cmos_vide_ou_faible
 
-
-
- PAQUET 3 : systeme_exploitation
+PAQUET 3 : systeme_exploitation
 
 R6  : SI etat_demarrage = erreur_critique ET type_ecran = ecran_bleu ET code_erreur = inaccessible_boot_device ALORS etat_os = probleme_acces_peripherique_demarrage
 
 R7  : SI sequence_demarrage = boucle ET dernier_evenement = maj_interrompue ALORS etat_os = fichiers_systeme_potentiellement_corrompus
 
-
-
- PAQUET 4 : reseau
+PAQUET 4 : reseau
 
 R8  : SI icone_reseau = croix_rouge ET test_ping_passerelle = echec ALORS etat_reseau = probleme_connectivite_locale
 
 R9  : SI acces_internet = bloque ET test_ping_ip = succes ET test_resolution_dns = echec ALORS etat_reseau = erreur_dns
 
-
-
 PAQUET 5 : performance
 
 R10 : SI performance_globale = lenteur_extreme ET taux_disque = cent_pourcent ALORS etat_performance = saturation_disque_probable
-
-
 
 PAQUET 6 : diagnostic_final_initial
 
@@ -62,8 +50,6 @@ R19 : SI etat_reseau = erreur_dns ALORS cause_racine = erreur_configuration_dns_
 
 R20 : SI etat_performance = saturation_disque_probable ALORS cause_racine = saturation_disque_a_analyser
 
-
-
 PAQUET 7 : carte_graphique
 
 R21 : SI affichage_ecran = artefacts_visuels ET ventilateur_gpu = bruyant ALORS etat_gpu = surchauffe_gpu_possible
@@ -77,8 +63,6 @@ R24 : SI ecran = lignes_verticales ET modification_cable_hdmi = fait_disparaitre
 R25 : SI jeux_video = plantage_systeme ET temperature_gpu = critique ALORS etat_gpu = surchauffe_gpu_possible
 
 R26 : SI sortie_video = multiple ET ecran_secondaire = non_detecte ALORS etat_gpu = probleme_sortie_video_a_diagnostiquer
-
-
 
 PAQUET 8 : stockage_avance
 
@@ -94,8 +78,6 @@ R31 : SI disque_externe = connecte ET disque_visible_explorateur = faux ET disqu
 
 R32 : SI type_disque = hdd ET fragmentation_logique = elevee ALORS etat_stockage = fragmentation_hdd_a_traiter
 
-
-
 PAQUET 9 : peripheriques
 
 R33 : SI clavier_usb = non_reconnu ET changement_port_usb = sans_effet ALORS etat_peripherique = probleme_clavier_ou_port_usb
@@ -110,8 +92,6 @@ R37 : SI imprimante_usb = file_attente_bloquee ET impression_document = echec AL
 
 R38 : SI bluetooth_peripherique = introuvable ET module_bluetooth = desactive_bios ALORS etat_peripherique = module_bluetooth_inactif
 
-
-
 PAQUET 10 : securite
 
 R39 : SI navigateur_web = redirection_publicitaire ET page_accueil = modifiee_forcee ALORS etat_securite = adware_probable
@@ -125,8 +105,6 @@ R42 : SI fenetre_pop_up = intempestives ET fausse_alerte_securite = affichee ALO
 R43 : SI systeme_exploitation = fichiers_modifies ET certificat_numerique = invalide ALORS etat_securite = suspicion_compromission_systeme
 
 R44 : SI partage_reseau = accessible_exterieur ET mot_de_passe_admin = vide ALORS etat_securite = configuration_reseau_dangereuse
-
-
 
 PAQUET 11 : diagnostic_complementaire
 
