@@ -4,25 +4,24 @@ def valid(cond, liste_fait):
     op_cond = cond.operateur
     val_cond = cond.valeur
     if op_cond in ("=", "!="):
-        attribut_connu = False
-        for fait in liste_fait:
+        connu = False
+        for fait in liste_fait:  #recherche des fait qui ont soit le meme attribut soit un operateur = 
             if fait.operateur != "=" or fait.attribut != var_cond:
                 continue
-            attribut_connu = True
+            connu = True
             if fait.valeur == val_cond:
-                return op_cond == "="      # x = 5 en base : "=" vrai, "!=" faux
-        # Aucun fait ne porte cette valeur : "=" est faux,
-        # et "!=" n'est vrai que si l'attribut a une valeur connue
-        return op_cond == "!=" and attribut_connu
+                return op_cond == "="      
+
+        return op_cond == "!=" and connu
     elif op_cond in ("<", "<=", ">=", ">"):
         for fait in liste_fait:
             if fait.operateur != "=" or fait.attribut != var_cond:
                 continue
             try:
-                v_cond = int(val_cond)
-                v_fait = int(fait.valeur)
+                v_cond = float(val_cond)
+                v_fait = float(fait.valeur)
             except ValueError:
-                print("Problème de conversion entre int et string")
+                print("Problème de conversion entre float et string")
                 continue
             if op_cond == "<" and v_fait < v_cond: return True
             if op_cond == "<=" and v_fait <= v_cond: return True
@@ -78,6 +77,21 @@ def questions():
     suivi = input("Voulez vous suivre le déroulement ? (y/o/n/oui/non/yes/no) :").lower()
     while ((suivi not in oui) and (suivi not in non)):
         suivi = input("La réponse n'est pas valide veuillez répondre y/o/n/oui/non/yes/no : ").lower()
+    but_pre=True
+    but = None
+    if(chainage=="avant"):
+        aux=input("avez-vous un but a donné ? (y/o/n/oui/non/yes/no) :").lower()
+        if aux in oui:
+
+            but_s=input("quel est votre but ? (attribut(présent dans les règles) opérateur(=,!=,<,>,>=,<=) valeur : le tout séparé d'un espace)")
+            attribut, operateur, valeur = but_s.strip().split()
+            but = But(attribut, operateur, valeur)
+        else:
+            but_pre=False
+    else:
+        but_s=input("quel est votre but ? (attribut(présent dans les règles) opérateur(=,!=,<,>,>=,<=) valeur le tout séparé d'un espace)")
+        attribut, operateur, valeur = but_s.strip().split()
+        but = But(attribut, operateur, valeur)
 
     print("---------------------------------------------------------------------------------------------------")
 
@@ -86,7 +100,7 @@ def questions():
     else:
         suivi = False
 
-    return fichier_règles, fichier_faits, chainage, paquets, suivi,opti
+    return fichier_règles, fichier_faits, chainage, paquets, suivi,opti,but_pre,but
 
 
 
@@ -100,8 +114,10 @@ def lancer():
         chainage_arriere,
         chainage_avant_paquet,
         chainage_arriere_paquet,
+        chainage_avant_sans_but,
+        chainage_avant_paquet_sans_but,
     )
-    fichier_règles, fichier_faits, chainage, paquets, suivi ,opti = questions()
+    fichier_règles, fichier_faits, chainage, paquets, suivi ,opti,but_pre,but = questions()
 
     tab = charger_regles(fichier_règles)
     regles = tab[f"regles_{paquets}"]
@@ -111,23 +127,32 @@ def lancer():
         print("incoherence dans la base de fait")
         return 
 
-    but_final = But("cause_racine", "=", "pile_cmos_a_remplacer_ou_verifier")
+    but_final = but
     reussi = False
-  
+    basefait_r=None
     if paquets == "sans_paquets":
         if chainage == "avant":
-            reussi = chainage_avant(baseFaits, regles, but_final, suivi,opti=opti)
+            if not(but_pre):
+                basefait_r=chainage_avant_sans_but(baseFaits, regles, suivi,opti=opti)
+            else:
+                reussi = chainage_avant(baseFaits, regles, but_final, suivi,opti=opti)
         else:
 
             reussi = chainage_arriere(baseFaits, regles, but_final, [], suivi_demande=suivi,opti=opti)
 
     else:
         if chainage == "avant":
-            reussi = chainage_avant_paquet(baseFaits, regles, but_final, suivi,opti=opti)
+            if not(but_pre):
+                basefait_r= chainage_avant_paquet_sans_but(baseFaits, regles,suivi,opti=opti)
+            else:
+                reussi = chainage_avant_paquet(baseFaits, regles, but_final, suivi,opti=opti)
         else:
             reussi = chainage_arriere_paquet(baseFaits, regles, but_final, [], suivi_demande=suivi,opti=opti)
 
-    if reussi:
+    if not but_pre and chainage == "avant":
+        print("exploration fini")
+        print(basefait_r)
+    elif reussi:
         print("Le but est atteignable")
     else:
         print("Le but est innatteignable")
