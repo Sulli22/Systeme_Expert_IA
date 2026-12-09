@@ -21,8 +21,6 @@ def ajouter_reponse(baseFaits, cond):
             return fait
         print(f"La valeur '{valeur}' ne vérifie pas '{cond}', réessayez.")
 
-
-
 def chainage_avant(baseFaits, regles, but, suivi_demande=False, opti="basique"):
 
     deja_demande = set()
@@ -89,19 +87,19 @@ def chainage_avant(baseFaits, regles, but, suivi_demande=False, opti="basique"):
 
 
 def chainage_arriere(BaseFaits, Regles, but, demandable, en_cours=None, deja_demandes=None, suivi_demande=False, opti="basique"):
-    if en_cours is None:
+    if (en_cours is None):
         en_cours = set()
 
     if deja_demandes is None:
         deja_demandes = set()
 
-    if but in BaseFaits:
+    if (but in BaseFaits):
         return True
 
     if incoherence_ajout_fait(but, BaseFaits):
         return False
 
-    if but in en_cours:
+    if (but in en_cours):
         return False
 
     if but in deja_demandes:
@@ -131,7 +129,7 @@ def chainage_arriere(BaseFaits, Regles, but, demandable, en_cours=None, deja_dem
 
     if but in demandable and not incoherence_ajout_fait(but, BaseFaits):
         deja_demandes.add(but)
-        reponse = input(f"Le fait '{but}' est-il vrai ? (oui/non) : ").lower()
+        reponse = input(f"Le fait '{but}' est-il vrai ? (y/o/n/oui/non/yes/no) : ").lower()
         while ((reponse not in OUI) and (reponse not in NON)):
             reponse = input(f"Le fait '{but}' est-il vrai ? (y/o/n/oui/non/yes/no) : ").lower()
 
@@ -174,14 +172,10 @@ def chainage_avant_paquet(baseFaits, paquets, but, suivi_demande=False, opti="ba
   return False
 
 
-def chainage_arriere_paquet(baseFaits, paquets, but, demandable, paquetsUtilises=None, suivi_demande=False,en_cours=None, opti="basique"):
-    if (en_cours is None):
-        en_cours = set()
-    if but in en_cours: 
-        return False
+def chainage_arriere_paquet(baseFaits, paquets, but, demandable, paquetsUtilises=None, suivi_demande=False, opti="basique"):
 
     regles = []
-    en_cours.add(but)
+
     if not (baseFaits.but_atteint(but)):
       if incoherence_ajout_fait(but, baseFaits):
         return False
@@ -206,15 +200,14 @@ def chainage_arriere_paquet(baseFaits, paquets, but, demandable, paquetsUtilises
           paquetsUtilises.append(paquet)
           paquetsAjoutes.append(paquet)
 
-      if chainage_arriere(baseFaits, regles, but, demandable, suivi_demande=suivi_demande,en_cours=en_cours, opti=opti):
+      if chainage_arriere(baseFaits, regles, but, demandable, suivi_demande=suivi_demande, opti=opti):
         for paquet in paquetsAjoutes:
           paquetsUtilises.remove(paquet)
-        en_cours.remove(but)
         return True
-        
       else:
-        if suivi_demande:
-            print(f"\nDébut exploration des prémisses des règles ayant pour conséquence '{but}': ")
+
+        #if suivi_demande:
+         #   print(f"\nDébut exploration des prémisses des règles ayant pour conséquence '{but}': ")
 
         for regle in regles:
           if regle.verif_alors(but):
@@ -222,27 +215,21 @@ def chainage_arriere_paquet(baseFaits, paquets, but, demandable, paquetsUtilises
             for premisse in regle.si:
               if premisse not in baseFaits:
                if aux:
-                
-                aux = aux and chainage_arriere_paquet(baseFaits, paquets, premisse, demandable, paquetsUtilises,suivi_demande,en_cours=en_cours, opti=opti)
+                aux = aux and chainage_arriere_paquet(baseFaits, paquets, premisse, demandable, paquetsUtilises, suivi_demande, opti)
             if aux:
-
               if suivi_demande:
-
-                print("\nExploration des prémisses validée : ",regle,"\n")
-                for paquet in paquetsAjoutes:
-                  paquetsUtilises.remove(paquet)
-              en_cours.remove(but)
-
+                print(f"'{but}' validé")
+              for paquet in paquetsAjoutes:
+                paquetsUtilises.remove(paquet)
               return True
-            else:
-              if suivi_demande:
-                print(f"Fin exploration des prémisses des règles ayant pour conséquence '{but}': '{but}' n'est pas validé")  
+            #else:
+              #if suivi_demande:
+               # print(f"Fin exploration des prémisses des règles ayant pour conséquence '{but}': '{but}' n'est pas validé")  
 
         for paquet in paquetsAjoutes:
           paquetsUtilises.remove(paquet)
-
-        en_cours.remove(but)
-
+        #if suivi_demande:
+          # print(f"Fin exploration des prémisses des règles ayant pour conséquence '{but}': '{but}' n'est pas validé")  
         return False
-    en_cours.remove(but)
+
     return True
