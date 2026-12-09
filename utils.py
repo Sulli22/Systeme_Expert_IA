@@ -18,10 +18,12 @@ def valid(cond, liste_fait):
             if fait.operateur != "=" or fait.attribut != var_cond:
                 continue
             try:
-                v_cond = float(val_cond)
-                v_fait = float(fait.valeur)
+                print(fait)
+                print(cond)
+                v_cond = int(val_cond)
+                v_fait = int(fait.valeur)
             except ValueError:
-                print("Problème de conversion entre float et string")
+                print("Problème de conversion entre int et string")
                 continue
             if op_cond == "<" and v_fait < v_cond: return True
             if op_cond == "<=" and v_fait <= v_cond: return True
