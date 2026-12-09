@@ -336,11 +336,6 @@ def chainage_avant_sans_but(baseFaits, regles, suivi_demande=False, opti="basiqu
     return baseFaits
 
 
-
-
-
-
-
 def chainage_avant_paquet_sans_but(baseFaits, paquets, suivi_demande=False, opti="basique"):
 
   regles = []
@@ -360,7 +355,7 @@ def chainage_avant_paquet_sans_but(baseFaits, paquets, suivi_demande=False, opti
         print(f"Paquet activé : '{paquet.nom}'")
       paquets.remove(paquet)
 
-    chainage_avant(baseFaits, regles, suivi_demande, opti)
+    chainage_avant_sans_but(baseFaits, regles, suivi_demande, opti)
 
   return baseFaits
 

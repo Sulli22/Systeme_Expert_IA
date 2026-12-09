@@ -1,0 +1,130 @@
+BUT : cause_racine
+
+PAQUET 1 : alimentation_et_energie
+R1  : SI cable_secteur = valide ET bouton_alimentation = actionne ALORS etat_demarrage_alim = tente
+R2  : SI etat_demarrage_alim = tente ET voyants_led = eteints ALORS etat_alimentation = panne_alimentation_probable
+
+R3  : SI alimentation_sur_secteur = faux ET batterie_presente = vrai ALORS mode_energie = batterie_seule
+R4  : SI batterie_pourcentage <= 5 ET mode_energie = batterie_seule ALORS etat_batterie = critique_faible
+R5  : SI mode_energie = batterie_seule ET pc_fonctionne_sur_batterie = faux ALORS etat_alimentation = batterie_hs
+R6  : SI etat_batterie = critique_faible ET pc_fonctionne_sur_batterie = faux ALORS etat_alimentation = batterie_hs
+
+PAQUET 2 : post_et_thermique_cpu
+R7  : SI ecran = aucun ET signal_bios = bips_continus ALORS etat_post = echec_ram_possible
+
+R8  : SI temperature_cpu > 85 ALORS etat_chauffe_cpu = elevee
+R9  : SI charge_cpu_pourcent >= 90 ALORS etat_charge_cpu = saturation
+R10 : SI mode_extinction = brutal ET ventilateur_cpu != maximum ALORS etat_refroidissement_cpu = insuffisant
+
+R11 : SI etat_chauffe_cpu = elevee ET etat_charge_cpu = saturation ALORS etat_post = surchauffe_cpu_probable
+R12 : SI etat_chauffe_cpu = elevee ET etat_refroidissement_cpu = insuffisant ALORS etat_post = surchauffe_cpu_probable
+
+R13 : SI heure_systeme = reinitialisee ALORS etat_post = pile_cmos_vide_ou_faible
+
+PAQUET 3 : systeme_exploitation
+R14 : SI type_ecran = ecran_bleu ET code_erreur = inaccessible_boot_device ALORS diagnostic_boot = echec_peripherique
+R15 : SI etat_demarrage = erreur_critique ET diagnostic_boot = echec_peripherique ALORS etat_os = probleme_acces_peripherique_demarrage
+
+R16 : SI dernier_evenement = maj_interrompue ALORS etat_maj_os = interrompue
+R17 : SI sequence_demarrage = boucle ET etat_maj_os = interrompue ALORS etat_os = fichiers_systeme_potentiellement_corrompus
+
+PAQUET 4 : reseau_et_latence
+R18 : SI latence_ms > 300 ALORS etat_latence = elevee
+R19 : SI icone_reseau = croix_rouge ET test_ping_passerelle != succes ALORS etat_passerelle = injoignable
+R20 : SI etat_latence = elevee ET etat_passerelle = injoignable ALORS etat_reseau = probleme_connectivite_locale
+R21 : SI test_ping_passerelle = echec ET test_ping_ip != succes ALORS etat_reseau = probleme_connectivite_locale
+
+R22 : SI perte_paquets_pourcent > 20 ALORS etat_pertes = elevees
+R23 : SI test_ping_ip = succes ET test_resolution_dns != succes ALORS diagnostic_dns = echec_resolution
+R24 : SI etat_pertes = elevees ET diagnostic_dns = echec_resolution ALORS etat_reseau = erreur_dns
+
+PAQUET 5 : stockage_et_capacite
+R25 : SI espace_disque_c_go < 5 ALORS etat_espace_c = critique
+R26 : SI installation_logiciel = echec_ecriture ET etat_espace_c = critique ALORS etat_stockage = espace_disque_insuffisant
+
+R27 : SI taux_disque >= 95 ALORS etat_debit_disque = sature
+R28 : SI etat_debit_disque = sature ET performance_globale != normale ALORS etat_stockage = saturation_disque_probable
+
+R29 : SI secteurs_realloues > 50 ALORS etat_usure_disque = elevee
+R30 : SI smart_disque != ok ET etat_usure_disque = elevee ALORS etat_stockage = disque_fatigue_probable
+
+R31 : SI nvme_temperature > 75 ALORS etat_thermique_ssd = surchauffe
+R32 : SI etat_thermique_ssd = surchauffe ET vitesse_transfert < 500 ALORS etat_stockage = thermal_throttling_ssd
+
+R33 : SI partition_systeme = raw ET acces_donnees = impossible ALORS etat_stockage = partition_ou_systeme_de_fichiers_corrompu
+R34 : SI disque_externe = connecte ET disque_visible_explorateur = faux ET disque_visible_gestionnaire = faux ALORS etat_stockage = probleme_disque_externe_ou_connexion_usb
+R35 : SI fragmentation_pourcentage >= 30 ET type_disque = hdd ALORS etat_stockage = fragmentation_hdd_a_traiter
+
+PAQUET 6 : carte_graphique_et_affichage
+R36 : SI temperature_gpu >= 88 ALORS etat_chauffe_gpu = critique
+R37 : SI utilisation_gpu > 70 ALORS etat_charge_gpu = elevee
+R38 : SI ventilateur_gpu != maximum ET etat_chauffe_gpu = critique ALORS etat_gpu = surchauffe_gpu_possible
+R39 : SI etat_chauffe_gpu = critique ET etat_charge_gpu = elevee ALORS etat_gpu = surchauffe_gpu_possible
+R40 : SI jeux_video = plantage_systeme ET etat_chauffe_gpu = critique ALORS etat_gpu = surchauffe_gpu_possible
+
+R41 : SI ecran = noir ET voyants_led = allumes ALORS etat_affichage_noir = avec_voyants
+R42 : SI etat_affichage_noir = avec_voyants ET diagnostic_bios_gpu = erreur_detectee ALORS etat_gpu = panne_materielle_gpu_possible
+
+R43 : SI systeme_exploitation = charge ET resolution_ecran = bloquee_basse ALORS etat_resolution = bloquee
+R44 : SI etat_resolution = bloquee ET pilote_gpu != installe ALORS etat_gpu = pilote_graphique_manquant
+
+R45 : SI ecran = lignes_verticales ET modification_cable_hdmi = fait_disparaitre_ou_modifier_lignes ALORS etat_gpu = cable_video_ou_connectique_defectueux
+R46 : SI sortie_video = multiple ET ecran_secondaire = non_detecte ALORS etat_gpu = probleme_sortie_video_a_diagnostiquer
+
+PAQUET 7 : peripheriques
+R47 : SI clavier_usb = non_reconnu ET changement_port_usb = sans_effet ALORS etat_peripherique = probleme_clavier_ou_port_usb
+
+R48 : SI batterie_souris <= 10 ALORS etat_batterie_souris = faible
+R49 : SI etat_batterie_souris = faible ET souris_curseur != fluide ALORS etat_peripherique = pile_souris_usee
+
+R50 : SI audio_pc = aucun_son ET icone_haut_parleur = croix_rouge ALORS etat_peripherique = probleme_service_audio_ou_pilote
+R51 : SI webcam_integree = ecran_noir ET application_camera = erreur_0xa00f4244 ALORS etat_peripherique = webcam_non_detectee_a_diagnostiquer
+R52 : SI imprimante_usb = file_attente_bloquee ET impression_document = echec ALORS etat_peripherique = probleme_spouleur_impression_possible
+R53 : SI bluetooth_peripherique = introuvable ET module_bluetooth = desactive_bios ALORS etat_peripherique = module_bluetooth_inactif
+
+PAQUET 8 : securite
+R54 : SI navigateur_web = redirection_publicitaire ET page_accueil = modifiee_forcee ALORS etat_securite = adware_probable
+R55 : SI fichiers_personnels = extension_locked ET bureau_texte = note_rancon ALORS etat_securite = ransomware_tres_probable
+
+R56 : SI consommation_cpu_pourcent > 85 ALORS etat_charge_suspecte = elevee
+R57 : SI anti_virus != actif ET etat_charge_suspecte = elevee ALORS etat_securite = suspicion_infection_malware
+R58 : SI processus_arriere_plan = consommation_cpu_excessive ET anti_virus != actif ALORS etat_securite = suspicion_infection_malware
+
+R59 : SI fenetre_pop_up = intempestives ET fausse_alerte_securite = affichee ALORS etat_securite = escroquerie_technique_probable
+R60 : SI systeme_exploitation = fichiers_modifies ET certificat_numerique != valide ALORS etat_securite = suspicion_compromission_systeme
+R61 : SI partage_reseau = accessible_exterieur ET mot_de_passe_admin = vide ALORS etat_securite = configuration_reseau_dangereuse
+
+PAQUET 9 : causes_racines
+R62 : SI etat_alimentation = panne_alimentation_probable ALORS cause_racine = panne_alimentation_a_confirmer
+R63 : SI etat_alimentation = batterie_hs ALORS cause_racine = batterie_hs
+R64 : SI etat_post = echec_ram_possible ALORS cause_racine = probleme_memoire_ram_a_confirmer
+R65 : SI etat_post = surchauffe_cpu_probable ALORS cause_racine = surchauffe_processeur_probable
+R66 : SI etat_post = pile_cmos_vide_ou_faible ALORS cause_racine = pile_cmos_a_remplacer_ou_verifier
+R67 : SI etat_os = probleme_acces_peripherique_demarrage ALORS cause_racine = probleme_peripherique_ou_configuration_demarrage
+R68 : SI etat_os = fichiers_systeme_potentiellement_corrompus ALORS cause_racine = corruption_systeme_a_verifier
+R69 : SI etat_reseau = probleme_connectivite_locale ALORS cause_racine = probleme_reseau_local_a_diagnostiquer
+R70 : SI etat_reseau = erreur_dns ALORS cause_racine = erreur_configuration_dns_probable
+R71 : SI etat_stockage = saturation_disque_probable ALORS cause_racine = saturation_disque_a_analyser
+R72 : SI etat_stockage = disque_fatigue_probable ALORS cause_racine = usure_disque_dur_ou_ssd_probable
+R73 : SI etat_stockage = partition_ou_systeme_de_fichiers_corrompu ALORS cause_racine = corruption_partition_ou_systeme_fichiers
+R74 : SI etat_stockage = espace_disque_insuffisant ALORS cause_racine = espace_disque_sature
+R75 : SI etat_stockage = thermal_throttling_ssd ALORS cause_racine = surchauffe_ssd
+R76 : SI etat_stockage = probleme_disque_externe_ou_connexion_usb ALORS cause_racine = probleme_disque_externe_cable_ou_boiter
+R77 : SI etat_stockage = fragmentation_hdd_a_traiter ALORS cause_racine = fragmentation_disque_dur_mecanique
+R78 : SI etat_gpu = surchauffe_gpu_possible ALORS cause_racine = surchauffe_carte_graphique_a_verifier
+R79 : SI etat_gpu = panne_materielle_gpu_possible ALORS cause_racine = panne_materielle_gpu_a_confirmer
+R80 : SI etat_gpu = pilote_graphique_manquant ALORS cause_racine = pilote_graphique_manquant
+R81 : SI etat_gpu = cable_video_ou_connectique_defectueux ALORS cause_racine = probleme_cable_video_ou_connectique
+R82 : SI etat_gpu = probleme_sortie_video_a_diagnostiquer ALORS cause_racine = probleme_sortie_video_ou_configuration
+R83 : SI etat_peripherique = probleme_clavier_ou_port_usb ALORS cause_racine = panne_clavier_ou_port_usb_a_isoler
+R84 : SI etat_peripherique = pile_souris_usee ALORS cause_racine = batterie_souris_faible
+R85 : SI etat_peripherique = probleme_service_audio_ou_pilote ALORS cause_racine = probleme_audio_pilote_ou_service
+R86 : SI etat_peripherique = webcam_non_detectee_a_diagnostiquer ALORS cause_racine = probleme_detection_webcam
+R87 : SI etat_peripherique = probleme_spouleur_impression_possible ALORS cause_racine = probleme_spouleur_impression
+R88 : SI etat_peripherique = module_bluetooth_inactif ALORS cause_racine = bluetooth_desactive_dans_bios
+R89 : SI etat_securite = adware_probable ALORS cause_racine = logiciel_publicitaire_probable
+R90 : SI etat_securite = ransomware_tres_probable ALORS cause_racine = attaque_ransomware_probable
+R91 : SI etat_securite = suspicion_infection_malware ALORS cause_racine = infection_malware_a_verifier
+R92 : SI etat_securite = escroquerie_technique_probable ALORS cause_racine = tentative_escroquerie_support_technique
+R93 : SI etat_securite = suspicion_compromission_systeme ALORS cause_racine = compromission_systeme_a_verifier
+R94 : SI etat_securite = configuration_reseau_dangereuse ALORS cause_racine = exposition_reseau_et_authentification_faible

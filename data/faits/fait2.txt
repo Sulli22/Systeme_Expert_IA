@@ -1,0 +1,2 @@
+temperature_cpu = 92
+charge_cpu_pourcent = 95

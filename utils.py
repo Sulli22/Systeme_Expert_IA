@@ -49,21 +49,60 @@ from strategies import (
 #from strategies import *
 #from lecture_regle import *
 from but import But
-
+import os
 def questions():
     oui = ["y", "o", "oui", "yes"]
     non = ["n", "non", "no"]
     choix_opti=["aucune","plus_premisse","plus_récent"]
-    fichier_règles = input("Fichier contenant les règles : ")
-    fichier_faits = input("Fichier contenant les faits : ")
+    fichiers_regles = os.listdir("data/regles")
+
+    # Choix du fichier pour obtenir les règles
+    question_fichiers = "Choix du fichier pour les règles : \n"
+    for i, fichier in enumerate(fichiers_regles):
+        question_fichiers += f"{i+1} : {fichier}\n"
+    question_fichiers += "Indice fichier règles : "
+    indice_fichier_regles = input(question_fichiers)
+    while True:
+        try:
+            int_indice_fichier_regles = int(indice_fichier_regles)
+            if int_indice_fichier_regles > 0 and int_indice_fichier_regles<=len(fichiers_regles):
+                break
+            else :
+                indice_fichier_regles = input(f"Veuillez saisir un nombre entier compris entre 1 et {len(fichiers_regles)} : ")
+        except ValueError:
+            indice_fichier_regles = input(f"Veuillez saisir un nombre entier compris entre 1 et {len(fichiers_regles)} : ")
+
+
+    fichier_regles = "data/regles/" + fichiers_regles[int_indice_fichier_regles-1]
+
+    # Choix du fichier pour obtenir la base de faits
+    fichiers_faits = os.listdir("data/faits")
+    question_faits = "Choix du fichier pour la base de faits : \n"
+    for i, fichier in enumerate(fichiers_faits):
+            question_faits += f"{i+1} : {fichier}\n"
+
+    question_faits += "Indice fichier faits : "
+    indice_fichier_faits = input(question_faits)
+    while True:
+        try:
+            int_indice_fichier_faits = int(indice_fichier_faits)
+            if int_indice_fichier_regles > 0 and int_indice_fichier_regles<=len(fichiers_faits):
+                break
+            else:
+                indice_fichier_regles = input(f"Veuillez saisir un nombre entier compris entre 1 et {len(fichiers_faits)} : ")
+        except ValueError:
+            indice_fichier_regles = input(f"Veuillez saisir un nombre entier compris entre 1 et {len(fichiers_faits)} : ")
+
+
+    fichier_faits = "data/faits/" + fichiers_faits[int_indice_fichier_faits-1]
 
     chainage = input("Chainage voulu (Avant/Arriere) : ").lower()
     while (chainage not in ["avant", "arriere", "arrière"]):
         chainage = input("Le chainage entré n'est pas valide, veuillez entrer arriere ou avant : ").lower()
 
-    opti=input("l'optimisation souhaiter ?(aucune/plus_premisse/plus_récent)").lower()
+    opti=input("l'optimisation souhaiter ?(aucune/plus_premisse/plus_récent) : ").lower()
     while (opti not in choix_opti):
-            opti=input("l'optimisation souhaiter ?(aucune/plus_premisse/plus_récent)").lower()
+            opti=input("l'optimisation souhaiter ?(aucune/plus_premisse/plus_récent) : ").lower()
 
     paquets = input("Voulez vous utiliser des paquets ? (y/o/n/oui/non/yes/no) : ").lower()
     while ((paquets not in oui) and (paquets not in non)):
@@ -80,16 +119,16 @@ def questions():
     but_pre=True
     but = None
     if(chainage=="avant"):
-        aux=input("avez-vous un but a donné ? (y/o/n/oui/non/yes/no) :").lower()
+        aux=input("avez-vous un but a donné ? (y/o/n/oui/non/yes/no) : ").lower()
         if aux in oui:
 
-            but_s=input("quel est votre but ? (attribut(présent dans les règles) opérateur(=,!=,<,>,>=,<=) valeur : le tout séparé d'un espace)")
+            but_s=input("quel est votre but ? (attribut(présent dans les règles) opérateur(=,!=,<,>,>=,<=) valeur : le tout séparé d'un espace) : ")
             attribut, operateur, valeur = but_s.strip().split()
             but = But(attribut, operateur, valeur)
         else:
             but_pre=False
     else:
-        but_s=input("quel est votre but ? (attribut(présent dans les règles) opérateur(=,!=,<,>,>=,<=) valeur le tout séparé d'un espace)")
+        but_s=input("quel est votre but ? (attribut(présent dans les règles) opérateur(=,!=,<,>,>=,<=) valeur le tout séparé d'un espace) : ")
         attribut, operateur, valeur = but_s.strip().split()
         but = But(attribut, operateur, valeur)
 
@@ -100,7 +139,7 @@ def questions():
     else:
         suivi = False
 
-    return fichier_règles, fichier_faits, chainage, paquets, suivi,opti,but_pre,but
+    return fichier_regles, fichier_faits, chainage, paquets, suivi,opti,but_pre,but
 
 
 

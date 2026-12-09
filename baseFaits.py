@@ -73,6 +73,7 @@ class BaseFaits:
     def est_incoherent_avec_but(self, but):
         if but is None:
             return False
+        print(but)
         for fait in self.faits:
             if fait.attribut == but.attribut and fait.valeur != but.valeur:
                 return incoherence_ajout_fait(but, self)
