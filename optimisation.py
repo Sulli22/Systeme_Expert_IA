@@ -17,6 +17,8 @@ class Choix_regle:
 
    def plus_recent(self, fait):
       rgs = []
+      if fait is None:
+         return self.regles
       for i in self.regles:
          concernee = any(p.attribut == fait.attribut and valid(p, [fait]) for p in i.si)
          if concernee:
@@ -30,6 +32,6 @@ def appliquer_choix(regles, strategie="aucune", fait=None):
     choix = Choix_regle(regles)
     if strategie == "plus_premisse":
         return choix.plus_premisse()
-    if strategie == "plus_récent":
+    if strategie == "plus_recent":
         return choix.plus_recent(fait)
     return choix.basique()

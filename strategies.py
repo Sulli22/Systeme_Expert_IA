@@ -21,7 +21,7 @@ def ajouter_reponse(baseFaits, cond):
             return fait
         print(f"La valeur '{valeur}' ne vérifie pas '{cond}', réessayez.")
 
-def chainage_avant(baseFaits, regles, but, suivi_demande=False, opti="basique"):
+def chainage_avant(baseFaits, regles, but, suivi_demande=False, questions=True, opti="basique"):
 
     deja_demande = set()
     demandable = set()
@@ -29,13 +29,18 @@ def chainage_avant(baseFaits, regles, but, suivi_demande=False, opti="basique"):
     dernier_fait = None
 
     while not (baseFaits.but_atteint(but)):
+        regle_declenchee = False
         regles_non_util = appliquer_choix(regles_non_util, opti, dernier_fait)
         i = 0
+      
         while not (baseFaits.but_atteint(but)) and i < len(regles_non_util):
             if regles_non_util[i].verif(baseFaits.faits):
 
                 baseFaits.ajout_fait(regles_non_util[i])
-
+                regle_declenchee = True
+                if baseFaits.but_atteint(but):
+                   return True
+                
                 for consequence in regles_non_util[i].alors:
                     demandable.discard(consequence)
                     dernier_fait = consequence
@@ -55,11 +60,12 @@ def chainage_avant(baseFaits, regles, but, suivi_demande=False, opti="basique"):
                     if not(incoherence_ajout_fait(premisse, baseFaits)) and premisse not in deja_demande:
                         demandable.add(premisse)
                 i += 1
-
-        if not(baseFaits.but_atteint(but)):
+     
+        if not questions and not regle_declenchee:
+           return False
+        if questions and not(baseFaits.but_atteint(but)):
             j = 0
-            
-            
+            fait_ajout = False
             reponse = "non"
             faits_a_demander = list(demandable)
 
@@ -73,20 +79,23 @@ def chainage_avant(baseFaits, regles, but, suivi_demande=False, opti="basique"):
 
                     if reponse in OUI:
                         dernier_fait = ajouter_reponse(baseFaits, fait)
+                        fait_ajout = True
                         if baseFaits.est_incoherent_avec_but(but):
                             return False
+                        print(baseFaits)
                     else:
                         j += 1
                 else:
                    j += 1
                 demandable.discard(fait)
                 deja_demande.add(fait)
-            if reponse not in OUI:
+            if  not fait_ajout:
                 return False
+        
     return True
 
 
-def chainage_arriere(BaseFaits, Regles, but, demandable, en_cours=None, deja_demandes=None, suivi_demande=False, opti="basique"):
+def chainage_arriere(BaseFaits, Regles, but, demandable, en_cours=None, deja_demandes=None, suivi_demande=False, question=True, opti="basique"):
     if (en_cours is None):
         en_cours = set()
 
@@ -141,7 +150,6 @@ def chainage_arriere(BaseFaits, Regles, but, demandable, en_cours=None, deja_dem
 
 def chainage_avant_paquet(baseFaits, paquets, but, suivi_demande=False, opti="basique"):
 
-  i=0
   regles = []
   while not (baseFaits.but_atteint(but)):
     paquetsRetires = []
@@ -152,6 +160,8 @@ def chainage_avant_paquet(baseFaits, paquets, but, suivi_demande=False, opti="ba
         paquetsRetires.append(paquet)
 
     if len(paquetsRetires) == 0:
+      #if chainage_avant(baseFaits, regles, but, suivi_demande,questions=False, opti=opti):
+       #  return True
       return False
 
     for paquet in paquetsRetires:
@@ -159,42 +169,13 @@ def chainage_avant_paquet(baseFaits, paquets, but, suivi_demande=False, opti="ba
         print(f"Paquet activé : '{paquet.nom}'")
       paquets.remove(paquet)
 
-    if chainage_avant(baseFaits, regles, but, suivi_demande, opti):
+    if chainage_avant(baseFaits, regles, but, suivi_demande,questions=False, opti=opti):
       return True
     
     if baseFaits.est_incoherent_avec_but(but):
       return False
 
   return False
-
-
-def chainage_arriere_paquet(baseFaits, paquets, but, demandable, paquetsUtilises=None, suivi_demande=False, opti="basique"):
-
-    regles = []
-
-    if not (baseFaits.but_atteint(but)):
-      if incoherence_ajout_fait(but, baseFaits):
-        return False
-      if paquetsUtilises is None:
-        paquetsUtilises = []
-
-      for paquet in paquetsUtilises:
-          for regle in paquet.regles:
-            if regle not in regles:
-              regles.append(regle)
-
-      paquetsAux = [paquet for paquet in paquets if paquet not in paquetsUtilises]
-      paquetsAjoutes = []
-      for paquet in paquetsAux:
-        if valid(but, paquet.consequences):
-          if suivi_demande:
-            print(f"Paquet activé : '{paquet.nom}'")
-          for regle in paquet.regles:
-            if regle not in regles:
-              regles.append(regle)
-
-          paquetsUtilises.append(paquet)
-          paquetsAjoutes.append(paquet)
 
       
 def chainage_arriere_paquet(baseFaits, paquets, but, demandable, paquetsUtilises=None, suivi_demande=False,en_cours=None, opti="basique"):
@@ -229,7 +210,7 @@ def chainage_arriere_paquet(baseFaits, paquets, but, demandable, paquetsUtilises
           paquetsUtilises.append(paquet)
           paquetsAjoutes.append(paquet)
 
-      if chainage_arriere(baseFaits, regles, but, demandable, suivi_demande=suivi_demande,en_cours=en_cours, opti=opti):
+      if chainage_arriere(baseFaits, regles, but, demandable, suivi_demande=suivi_demande,en_cours=en_cours,question=False, opti=opti):
         for paquet in paquetsAjoutes:
           paquetsUtilises.remove(paquet)
         en_cours.remove(but)
@@ -238,8 +219,8 @@ def chainage_arriere_paquet(baseFaits, paquets, but, demandable, paquetsUtilises
       else:
         if suivi_demande:
             print(f"\nDébut exploration des prémisses des règles ayant pour conséquence '{but}': ")
-
-        for regle in regles:
+        regles_cand = appliquer_choix([r for r in regles if r.verif_alors(but)], opti, but)
+        for regle in regles_cand:
           if regle.verif_alors(but):
             aux = True
             for premisse in regle.si:

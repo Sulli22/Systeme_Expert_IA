@@ -1,4 +1,0 @@
-
-mode_extinction = brutal
-ventilateur_cpu = maximum
-temperature_cpu = critique

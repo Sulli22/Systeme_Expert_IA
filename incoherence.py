@@ -21,6 +21,7 @@ def incoherence_EnsFait(basefait):
 
 def incoherence_ajout_fait(vfait,basefait):
     var_vfait=vfait.attribut
+
     for fait in basefait.faits:
         var_fait=fait.attribut
                

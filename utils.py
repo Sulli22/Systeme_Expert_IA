@@ -1,3 +1,5 @@
+from but import But
+import os
 
 def valid(cond, liste_fait):
     var_cond = cond.attribut
@@ -32,105 +34,77 @@ def valid(cond, liste_fait):
         return False
     return False
 
+oui = ["y", "o", "oui", "yes"]
+non = ["n", "non", "no"]
 
-"""
-from baseFaits import BaseFaits
-from but import But
-from lecture_regle import charger_regles  
-from strategies import (
-    chainage_avant,
-    chainage_arriere,
-    chainage_avant_paquet,
-    chainage_arriere_paquet,
-)
-"""
+def verif_reponse_oui_non(reponse):
+    while ((reponse not in oui) and (reponse not in non)):
+        reponse = input("La réponse n'est pas valide, veuillez répondre (y/o/n/oui/non/yes/no) : ").lower()
+    return reponse
 
+def question_fichiers(fichiers, question):
+    for i, fichier in enumerate(fichiers):
+        question += f"{i+1} : {fichier}\n"
+    question += "Indice fichier règles : "
+    indice_fichier = input(question)
+    while True:
+        try:
+            int_indice_fichier = int(indice_fichier)
+            if int_indice_fichier > 0 and int_indice_fichier<=len(fichiers):
+                break
+            else :
+                indice_fichier = input(f"Veuillez saisir un nombre entier compris entre 1 et {len(fichiers)} : ")
+        except ValueError:
+            indice_fichier= input(f"Veuillez saisir un nombre entier compris entre 1 et {len(fichiers)} : ")
+    
+    return int_indice_fichier-1
 
-
-# import ici pour éviter une erreurde type ImportError
-#from strategies import *
-#from lecture_regle import *
-from but import But
-import os
 def questions():
-    oui = ["y", "o", "oui", "yes"]
-    non = ["n", "non", "no"]
-    choix_opti=["aucune","plus_premisse","plus_récent"]
+    choix_opti=["aucune","plus_premisse","plus_recent"]
     fichiers_regles = os.listdir("data/regles")
 
     # Choix du fichier pour obtenir les règles
-    question_fichiers = "Choix du fichier pour les règles : \n"
-    for i, fichier in enumerate(fichiers_regles):
-        question_fichiers += f"{i+1} : {fichier}\n"
-    question_fichiers += "Indice fichier règles : "
-    indice_fichier_regles = input(question_fichiers)
-    while True:
-        try:
-            int_indice_fichier_regles = int(indice_fichier_regles)
-            if int_indice_fichier_regles > 0 and int_indice_fichier_regles<=len(fichiers_regles):
-                break
-            else :
-                indice_fichier_regles = input(f"Veuillez saisir un nombre entier compris entre 1 et {len(fichiers_regles)} : ")
-        except ValueError:
-            indice_fichier_regles = input(f"Veuillez saisir un nombre entier compris entre 1 et {len(fichiers_regles)} : ")
-
-
-    fichier_regles = "data/regles/" + fichiers_regles[int_indice_fichier_regles-1]
+    question_fichiers_regles = "Choix du fichier pour les règles : \n"
+    fichier_regles = "data/regles/" + fichiers_regles[question_fichiers(fichiers_regles, question_fichiers_regles)]
 
     # Choix du fichier pour obtenir la base de faits
     fichiers_faits = os.listdir("data/faits")
-    question_faits = "Choix du fichier pour la base de faits : \n"
-    for i, fichier in enumerate(fichiers_faits):
-            question_faits += f"{i+1} : {fichier}\n"
+    question_fichiers_faits = "Choix du fichier pour la base de faits : \n"
+    fichier_faits = "data/faits/" + fichiers_faits[question_fichiers(fichiers_faits, question_fichiers_faits)]
 
-    question_faits += "Indice fichier faits : "
-    indice_fichier_faits = input(question_faits)
-    while True:
-        try:
-            int_indice_fichier_faits = int(indice_fichier_faits)
-            if int_indice_fichier_regles > 0 and int_indice_fichier_regles<=len(fichiers_faits):
-                break
-            else:
-                indice_fichier_regles = input(f"Veuillez saisir un nombre entier compris entre 1 et {len(fichiers_faits)} : ")
-        except ValueError:
-            indice_fichier_regles = input(f"Veuillez saisir un nombre entier compris entre 1 et {len(fichiers_faits)} : ")
-
-
-    fichier_faits = "data/faits/" + fichiers_faits[int_indice_fichier_faits-1]
-
-    chainage = input("Chainage voulu (Avant/Arriere) : ").lower()
+    chainage = input("Chaînage voulu (Avant/Arriere) : ").lower()
     while (chainage not in ["avant", "arriere", "arrière"]):
-        chainage = input("Le chainage entré n'est pas valide, veuillez entrer arriere ou avant : ").lower()
+        chainage = input("Le chaînage entré n'est pas valide, veuillez entrer arriere ou avant : ").lower()
 
-    opti=input("l'optimisation souhaiter ?(aucune/plus_premisse/plus_récent) : ").lower()
+    opti=input("Optimisation souhaitée ?(aucune/plus_premisse/plus_recent) : ").lower()
     while (opti not in choix_opti):
-            opti=input("l'optimisation souhaiter ?(aucune/plus_premisse/plus_récent) : ").lower()
+            opti=input("Optimisation souhaitée ?(aucune/plus_premisse/plus_recent) : ").lower()
 
-    paquets = input("Voulez vous utiliser des paquets ? (y/o/n/oui/non/yes/no) : ").lower()
-    while ((paquets not in oui) and (paquets not in non)):
-        paquets = input("La réponse n'est pas valide veuillez répondre y/o/n/oui/non/yes/no : ").lower()
+    paquets = input("Voulez-vous utiliser des paquets ? (y/o/n/oui/non/yes/no) : ").lower()
+    paquets = verif_reponse_oui_non(paquets)
 
     if paquets in oui:
         paquets = "paquets"
     else:
         paquets = "sans_paquets"
 
-    suivi = input("Voulez vous suivre le déroulement ? (y/o/n/oui/non/yes/no) :").lower()
-    while ((suivi not in oui) and (suivi not in non)):
-        suivi = input("La réponse n'est pas valide veuillez répondre y/o/n/oui/non/yes/no : ").lower()
+    suivi = input("Voulez-vous suivre le déroulement ? (y/o/n/oui/non/yes/no) :").lower()
+    suivi = verif_reponse_oui_non(suivi)
+
     but_pre=True
     but = None
     if(chainage=="avant"):
-        aux=input("avez-vous un but a donné ? (y/o/n/oui/non/yes/no) : ").lower()
+        aux=input("Avez-vous un but à donner ? (y/o/n/oui/non/yes/no) : ").lower()
+        aux = verif_reponse_oui_non(aux)
         if aux in oui:
 
-            but_s=input("quel est votre but ? (attribut(présent dans les règles) opérateur(=,!=,<,>,>=,<=) valeur : le tout séparé d'un espace) : ")
+            but_s=input("Quel est votre but ? (attribut(présent dans les règles) opérateur(=,!=,<,>,>=,<=) valeur : le tout séparé d'un espace) : ")
             attribut, operateur, valeur = but_s.strip().split()
             but = But(attribut, operateur, valeur)
         else:
             but_pre=False
     else:
-        but_s=input("quel est votre but ? (attribut(présent dans les règles) opérateur(=,!=,<,>,>=,<=) valeur le tout séparé d'un espace) : ")
+        but_s=input("Quel est votre but ? (attribut(présent dans les règles) opérateur(=,!=,<,>,>=,<=) valeur le tout séparé d'un espace) : ")
         attribut, operateur, valeur = but_s.strip().split()
         but = But(attribut, operateur, valeur)
 
@@ -165,7 +139,7 @@ def lancer():
     baseFaits = BaseFaits(fichier_faits)
     
     if(incoherence_EnsFait(baseFaits)):
-        print("incoherence dans la base de fait")
+        print("Incohérence dans la base de faits")
         return 
 
     but_final = but
@@ -191,12 +165,12 @@ def lancer():
             reussi = chainage_arriere_paquet(baseFaits, regles, but_final, [], suivi_demande=suivi,opti=opti)
 
     if not but_pre and chainage == "avant":
-        print("exploration fini")
+        print("Exploration fini")
         print(basefait_r)
     elif reussi:
         print("Le but est atteignable")
     else:
-        print("Le but est innatteignable")
+        print("Le but est inatteignable")
 
     
         
