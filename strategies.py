@@ -21,8 +21,6 @@ def ajouter_reponse(baseFaits, cond):
             return fait
         print(f"La valeur '{valeur}' ne vérifie pas '{cond}', réessayez.")
 
-
-
 def chainage_avant(baseFaits, regles, but, suivi_demande=False, opti="basique"):
 
     deja_demande = set()
@@ -89,19 +87,19 @@ def chainage_avant(baseFaits, regles, but, suivi_demande=False, opti="basique"):
 
 
 def chainage_arriere(BaseFaits, Regles, but, demandable, en_cours=None, deja_demandes=None, suivi_demande=False, opti="basique"):
-    if en_cours is None:
+    if (en_cours is None):
         en_cours = set()
 
     if deja_demandes is None:
         deja_demandes = set()
 
-    if but in BaseFaits:
+    if (but in BaseFaits):
         return True
 
     if incoherence_ajout_fait(but, BaseFaits):
         return False
 
-    if but in en_cours:
+    if (but in en_cours):
         return False
 
     if but in deja_demandes:
@@ -127,7 +125,7 @@ def chainage_arriere(BaseFaits, Regles, but, demandable, en_cours=None, deja_dem
 
     if but in demandable and not incoherence_ajout_fait(but, BaseFaits):
         deja_demandes.add(but)
-        reponse = input(f"Le fait '{but}' est-il vrai ? (oui/non) : ").lower()
+        reponse = input(f"Le fait '{but}' est-il vrai ? (y/o/n/oui/non/yes/no) : ").lower()
         while ((reponse not in OUI) and (reponse not in NON)):
             reponse = input(f"Le fait '{but}' est-il vrai ? (y/o/n/oui/non/yes/no) : ").lower()
 
@@ -170,6 +168,35 @@ def chainage_avant_paquet(baseFaits, paquets, but, suivi_demande=False, opti="ba
   return False
 
 
+def chainage_arriere_paquet(baseFaits, paquets, but, demandable, paquetsUtilises=None, suivi_demande=False, opti="basique"):
+
+    regles = []
+
+    if not (baseFaits.but_atteint(but)):
+      if incoherence_ajout_fait(but, baseFaits):
+        return False
+      if paquetsUtilises is None:
+        paquetsUtilises = []
+
+      for paquet in paquetsUtilises:
+          for regle in paquet.regles:
+            if regle not in regles:
+              regles.append(regle)
+
+      paquetsAux = [paquet for paquet in paquets if paquet not in paquetsUtilises]
+      paquetsAjoutes = []
+      for paquet in paquetsAux:
+        if valid(but, paquet.consequences):
+          if suivi_demande:
+            print(f"Paquet activé : '{paquet.nom}'")
+          for regle in paquet.regles:
+            if regle not in regles:
+              regles.append(regle)
+
+          paquetsUtilises.append(paquet)
+          paquetsAjoutes.append(paquet)
+
+      
 def chainage_arriere_paquet(baseFaits, paquets, but, demandable, paquetsUtilises=None, suivi_demande=False,en_cours=None, opti="basique"):
     if (en_cours is None):
         en_cours = set()
@@ -336,3 +363,5 @@ def chainage_avant_paquet_sans_but(baseFaits, paquets, suivi_demande=False, opti
     chainage_avant(baseFaits, regles, suivi_demande, opti)
 
   return baseFaits
+
+
